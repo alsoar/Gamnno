@@ -14,7 +14,7 @@ from random import Random
 from typing import Optional
 
 import backgammon as game
-from agents import AGENT_NAMES, create_agent
+from agents import AGENT_NAMES, PLAYABLE_AGENT_NAMES, create_agent
 from features import evaluate_chosen, feature_record
 from selfplay import DEFAULT_MAX_TURNS
 from training_data import PositionLog, pack_sample, ranked_decision_inputs
@@ -409,10 +409,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     single = commands.add_parser("matchup")
-    single.add_argument("agent_a", choices=AGENT_NAMES)
-    single.add_argument("agent_b", choices=AGENT_NAMES)
+    single.add_argument("agent_a", choices=PLAYABLE_AGENT_NAMES)
+    single.add_argument("agent_b", choices=PLAYABLE_AGENT_NAMES)
     tournament = commands.add_parser("tournament")
-    tournament.add_argument("--agents", nargs="+", choices=AGENT_NAMES, default=AGENT_NAMES)
+    tournament.add_argument("--agents", nargs="+", choices=PLAYABLE_AGENT_NAMES, default=AGENT_NAMES)
     for command in (single, tournament):
         command.add_argument("--games", type=int, default=4, help="starts per unordered pairing")
         command.add_argument("--seed", type=int, default=DEFAULT_SEED)

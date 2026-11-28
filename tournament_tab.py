@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from agents import agent_label
 from selfplay import DEFAULT_MAX_TURNS
 
 
@@ -47,8 +48,8 @@ def render_tournament():
                 fraction = cell["win_fraction_completed"]
             else:
                 fraction = cell["unfinished"] / cell["appearances"]
-            cells[name.title()] = _percent(fraction)
-        rows[agent.title()] = cells
+            cells[agent_label(name)] = _percent(fraction)
+        rows[agent_label(agent)] = cells
     st.dataframe(pd.DataFrame.from_dict(rows, orient="index"), width="stretch")
     st.caption("Read across a row for one agent’s results. Self-play pools both seats. "
                "A dash means no game finished in that pairing.")
@@ -64,7 +65,7 @@ def render_tournament():
     percentages = {"capture_turn_fraction", "backward_step_fraction", "eligible_fraction"}
     styles = {}
     for name, profile in report["profiles"].items():
-        styles[name.title()] = {label: _percent(profile[key]) if key in percentages else
+        styles[agent_label(name)] = {label: _percent(profile[key]) if key in percentages else
                                 (round(profile[key], 2) if profile[key] is not None else "—")
                                 for label, key in metrics.items()}
     st.dataframe(pd.DataFrame.from_dict(styles, orient="index"), width="stretch")
@@ -72,6 +73,6 @@ def render_tournament():
                "players’ turns. Observed game lengths include games stopped at the limit.")
     near = report["diversity"]["flagged_near_pairs"]
     if near:
-        st.write("Similar measured profiles: " + ", ".join(f"{a.title()} and {b.title()}" for a, b in near) + ".")
+        st.write("Similar measured profiles: " + ", ".join(f"{agent_label(a)} and {agent_label(b)}" for a, b in near) + ".")
     else:
         st.write("No pair met the configured similarity threshold in this run.")

@@ -8,7 +8,7 @@ import webbrowser
 
 import backgammon as game
 import heuristic
-from agents import AGENT_NAMES, create_agent
+from agents import PLAYABLE_AGENT_NAMES, agent_label, create_agent
 
 
 ASSETS = {
@@ -82,7 +82,7 @@ def game_response(path, payload):
                 moves = tuple(_native_move(m) for m in prefix)
                 if path == "/api/agent":
                     name = payload.get("agent")
-                    if name not in AGENT_NAMES:
+                    if name not in PLAYABLE_AGENT_NAMES:
                         raise ValueError("unknown agent")
                     agent = create_agent(name)
                     turn = agent.choose_turn(state, dice, prefix=moves)
@@ -100,7 +100,8 @@ def game_response(path, payload):
     turns = game.legal_turns(state, dice)
     winning_color = game.winner(state)
     return {
-        **({"agents": list(AGENT_NAMES)} if path == "/api/new" else {}),
+        **({"agents": list(PLAYABLE_AGENT_NAMES),
+            "agent_labels": {name: agent_label(name) for name in PLAYABLE_AGENT_NAMES}} if path == "/api/new" else {}),
         "board": game.to_legacy(state),
         "player": _browser_color(state.player),
         "dice": dice,

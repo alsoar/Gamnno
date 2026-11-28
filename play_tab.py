@@ -5,7 +5,7 @@ import streamlit as st
 
 import backgammon as game
 import board_view
-from agents import AGENT_NAMES
+from agents import PLAYABLE_AGENT_NAMES, agent_label
 from match import Match
 from visualizer import _browser_color
 
@@ -97,7 +97,7 @@ def _human_controls(match):
                 on_click=match.choose, args=(move,), width="stretch",
             )
     elif not match.prefix:
-        st.info(f"Neither die can be played. Pass to {match.agent.name.title()}.")
+        st.info(f"Neither die can be played. Pass to {agent_label(match.agent.name)}.")
 
     if match.prefix:
         steps = [f"{_name(m.checker)} {_point(m.source)} → {_point(m.target)} ({m.die})"
@@ -121,7 +121,7 @@ def _last_bot_turn(match):
         return
     turn = match.turns[index]
     dice = " · ".join(map(str, turn["roll"]))
-    name = match.agent.name.title()
+    name = agent_label(match.agent.name)
     with st.expander(f"{name}’s last turn · {_name(-match.human_color)} rolled {dice}", expanded=True):
         if turn.get("explanation"):
             st.write(turn["explanation"])
@@ -142,14 +142,17 @@ def render_play(store):
         st.session_state.play_match = Match.new()
     match = st.session_state.play_match
     if match.winner is None and match.state.player != match.human_color:
-        match.play_bot_turn()
+        with st.spinner(f"{agent_label(match.agent.name)} is choosing a turn…", show_time=True):
+            match.play_bot_turn()
 
     with st.expander("New game"):
         st.radio("Your color in the new game", ["White", "Brown"], horizontal=True, key="play_new_color")
-        st.selectbox("Opponent", AGENT_NAMES, format_func=str.title, key="play_opponent")
+        opponent = st.selectbox("Opponent", PLAYABLE_AGENT_NAMES, format_func=agent_label, key="play_opponent")
+        if opponent == "hydra_search":
+            st.caption("HydraSearch evaluates opponent replies across possible rolls and may take longer per turn.")
         st.button("Start new game", key="play_new", on_click=_new_game)
 
-    st.caption(f"You play {_name(match.human_color)} · {match.agent.name.title()} plays {_name(-match.human_color)}")
+    st.caption(f"You play {_name(match.human_color)} · {agent_label(match.agent.name)} plays {_name(-match.human_color)}")
     table, controls = st.columns([2, 1], gap="medium")
     with table:
         if match.winner is None:
@@ -162,7 +165,7 @@ def render_play(store):
         if match.winner is None:
             _human_controls(match)
         else:
-            who = "You won" if match.winner == match.human_color else f"{match.agent.name.title()} won"
+            who = "You won" if match.winner == match.human_color else f"{agent_label(match.agent.name)} won"
             st.success(f"{who}. {_name(match.winner)} bore off a checker on turn {len(match.turns)}.")
             if st.session_state.get("play_saved") == match.id:
                 st.success("Game saved to History.")

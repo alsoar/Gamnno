@@ -13,6 +13,7 @@
   let prefix = [], options = [], done = false, botPath = null;
   let source = null, alternatives = [], notes = [], history = "", lastMove = null;
   let pending = false, botPending = false, paused = false, error = "", timer = null, version = 0;
+  let agentLabels = {};
 
   function label(index) {
     if (index === bar) return "bar";
@@ -28,11 +29,13 @@
     return controller() !== "human";
   }
 
-  function setUpActors(names) {
+  function setUpActors(names, labels) {
+    agentLabels = labels || {};
     if (controls.mode.options.length > 1) return;
     for (const select of [controls.mode, byId("brown-actor")]) {
       for (const name of names) {
-        select.add(new Option(name[0].toUpperCase() + name.slice(1), name));
+        const title = agentLabels[name] || name[0].toUpperCase() + name.slice(1);
+        select.add(new Option(title + (name === "hydra_search" ? " (slower)" : ""), name));
       }
     }
     byId("brown-actor").value = "baseline";
@@ -175,8 +178,9 @@
     if (done && prefix.length === 0) return "No legal moves on this roll. Pass the turn.";
     if (done) return "All playable dice used. Finish the turn.";
     if (isBot()) {
+      if (botPending && controller() === "hydra_search") return "HydraSearch is evaluating opponent replies…";
       if (paused) return "Paused. Step to see the next move.";
-      return "Playing the turn selected by " + controller() + ".";
+      return "Playing the turn selected by " + (agentLabels[controller()] || controller()) + ".";
     }
     if (alternatives.length) return "Choose which die to use.";
     if (source !== null) return "Choose a highlighted destination.";
@@ -294,7 +298,7 @@
       const start = await post(opening ? "new" : "roll", payload);
       const choice = await inspect(start, []);
       return () => {
-        if (opening) setUpActors(start.agents);
+        if (opening) setUpActors(start.agents, start.agent_labels);
         phase = "active";
         original = start;
         player = start.player;

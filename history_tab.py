@@ -1,6 +1,7 @@
 """History browser and step-by-step replay for the Streamlit app."""
 
 from typing import NamedTuple
+from agents import agent_label
 
 
 COLORS = ("White", "Brown")
@@ -32,7 +33,7 @@ def _game_label(summary):
     date = summary["completed_at"]
     when = date[:16].replace("T", " ") + " UTC · " if date else ""
     players = summary["players"]
-    return (f"{when}{players['white'].title()} vs {players['brown'].title()} · Seed {summary['seed']} · "
+    return (f"{when}{agent_label(players['white'])} vs {agent_label(players['brown'])} · Seed {summary['seed']} · "
             f"{COLORS[summary['winner']]} won · {summary['turn_count']} turns")
 
 
@@ -73,7 +74,7 @@ def render_history(store):
     roles = summary["players"]
 
     st.markdown(f"**{COLORS[summary['winner']]} won** in {summary['turn_count']} player turns. "
-                f"White played as **{roles['white'].title()}** and Brown as **{roles['brown'].title()}**.")
+                f"White played as **{agent_label(roles['white'])}** and Brown as **{agent_label(roles['brown'])}**.")
     if "agent_framework" not in record and "baseline" in roles.values():
         st.caption("Recorded with the original baseline policy.")
     dice = " + ".join(str(die) for die in turn["roll"])
