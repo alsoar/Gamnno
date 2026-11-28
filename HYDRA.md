@@ -83,6 +83,13 @@ with the fewest additional self-hits.
 
 ## Reproduce the experiments
 
+The [initial 20-game experiment](results/hydra/matchups.md) used two starts
+per Hydra/opponent pairing. HydraLite had 4 wins, 4 losses and 2 unfinished
+games; HydraSearch had 6 wins, 2 losses and 2 unfinished games. Both versions
+reached the 2,000-turn cap in both games against Saboteur. This small experiment
+does not establish a Saboteur-beating strategy. The search implementation is
+available for further evaluation without claiming that the hypothesis succeeded.
+
 ```sh
 python recurrence_analysis.py datasets/synthetic_v1/pilot --output results/recurrence-local
 python hydra_experiment.py --games 2 --workers 4 --out results/hydra/local-matchups.json

@@ -99,7 +99,7 @@ def markdown(report):
                   "The companion JSON contains the complete schedule, outcomes, individual turn counts, "
                   "per-game measured runtime, behavior totals, configuration and execution source hashes.", ""])
     if "agents/__init__.py" not in report["source_sha256"]:
-        lines.extend(["After this run, a runner integrity fix added the agent factory to resume fingerprints. "
+        lines.extend(["This experiment used the runner before an integrity fix added the agent factory to resume fingerprints. "
                       "The published game-policy code is unchanged from this experiment.", ""])
     lines.extend(["See [the strategy and reproduction guide](../../HYDRA.md) and "
                   "[the recorded-game recurrence analysis](../recurrence/REPORT.md).", ""])
