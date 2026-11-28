@@ -1,6 +1,8 @@
 # Playing policies
 
-The registry provides nine agents. The eight deterministic policies look only at the current roll. They share the game's complete-turn generator and the same positional and event features. The original policy in `heuristic.py` remains available to reproduce the archived 100-game experiment. The registry's `baseline` uses the current capture-value formula and bar-aware vulnerability.
+The historical registry provides nine agents with fixed IDs for existing datasets. The eight deterministic policies described here look only at the current roll. They share the game's complete-turn generator and the same positional and event features. The original policy in `heuristic.py` remains available to reproduce the archived 100-game experiment. The registry's `baseline` uses the current capture-value formula and bar-aware vulnerability.
+
+The playable factory also includes [HydraLite and HydraSearch](HYDRA.md), and the trained [ValueNet](VALUE_MODEL.md). Use `PLAYABLE_AGENT_NAMES` for the full opponent list and `AGENT_NAMES` for the historical dataset vocabulary. Those extensions have their own decision rules and configuration classes, described in their guides.
 
 ```python
 from agents import AGENT_NAMES, AgentConfig, create_agent

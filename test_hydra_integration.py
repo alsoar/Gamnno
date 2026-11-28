@@ -25,7 +25,7 @@ class HydraIntegrationTests(unittest.TestCase):
     def test_factory_adds_playable_policies_without_reordering_dataset_ids(self):
         self.assertEqual(AGENT_NAMES,HISTORICAL)
         self.assertEqual(tuple(REGISTRY),HISTORICAL)
-        self.assertEqual(PLAYABLE_AGENT_NAMES,HISTORICAL+HYDRAS)
+        self.assertEqual(PLAYABLE_AGENT_NAMES[:len(HISTORICAL+HYDRAS)],HISTORICAL+HYDRAS)
         for name in HYDRAS:
             agent = create_agent(name,config={"buffer_target":5,"shortlist_size":1},seed="reproducible")
             self.assertEqual((agent.name,agent.config.buffer_target,agent.config.shortlist_size),(name,5,1))

@@ -17,7 +17,7 @@ python -m streamlit run streamlit_app.py
 
 **Play** starts a game against Baseline. Choose **New game** to select
 your color and opponent. Baseline, Sprinter, Fortress, Saboteur, Assassin,
-Blockader, Optimizer, Hoarder, Random, HydraLite and HydraSearch all use the same rules. Select a legal source and destination
+Blockader, Optimizer, Hoarder, Random, HydraLite, HydraSearch and ValueNet all use the same rules. Select a legal source and destination
 on the board, or use the move controls alongside it. You can undo a move
 before ending your turn. After either player wins, **Save to History** adds
 the completed game once, with both players, every roll, each checker move and
@@ -195,6 +195,11 @@ discussion. HydraLite advances stragglers and builds a home-half buffer;
 HydraSearch compares candidate positions against all 21 weighted Saboteur rolls.
 Both are playable in the web app. The [recurrence analysis](results/recurrence/REPORT.md)
 examines the pilot's long games without treating capped games as draws.
+
+[ValueNet](VALUE_MODEL.md) adds a small neural value model trained on the pilot.
+Its trained checkpoint is bundled, so it is available directly in **New game**.
+The guide includes prediction metrics, paired games against Baseline and both
+Hydra versions, and commands to train and evaluate another checkpoint.
 
 ```python
 from random import Random

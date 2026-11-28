@@ -24,8 +24,13 @@ def _point(point):
 
 def _new_game():
     side = game.WHITE if st.session_state.play_new_color == "White" else game.BROWN
-    st.session_state.play_match = Match.new(human_color=side, opponent=st.session_state.play_opponent)
-    for key in ("play_source", "play_saved", "play_save_error"):
+    try:
+        match = Match.new(human_color=side, opponent=st.session_state.play_opponent)
+    except (OSError, ValueError) as exc:
+        st.session_state.play_start_error = f"Could not start this game. {exc}"
+        return
+    st.session_state.play_match = match
+    for key in ("play_source", "play_saved", "play_save_error", "play_start_error"):
         st.session_state.pop(key, None)
 
 
@@ -150,9 +155,15 @@ def render_play(store):
         opponent = st.selectbox("Opponent", PLAYABLE_AGENT_NAMES, format_func=agent_label, key="play_opponent")
         if opponent == "hydra_search":
             st.caption("HydraSearch evaluates opponent replies across possible rolls and may take longer per turn.")
+        elif opponent == "value_net":
+            st.caption("ValueNet uses a pilot value estimate learned from completed heuristic games. Its values do not imply optimal play or verified playing strength.")
         st.button("Start new game", key="play_new", on_click=_new_game)
+        if st.session_state.get("play_start_error"):
+            st.error(st.session_state.play_start_error)
 
     st.caption(f"You play {_name(match.human_color)} · {agent_label(match.agent.name)} plays {_name(-match.human_color)}")
+    if match.agent.name == "value_net":
+        st.caption("Pilot model trained on completed heuristic games; playing strength remains under evaluation.")
     table, controls = st.columns([2, 1], gap="medium")
     with table:
         if match.winner is None:

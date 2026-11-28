@@ -13,3 +13,5 @@ data/
 *.sqlite-shm
 !results/sample-positions.sqlite
 datasets/**/checkpoints/
+models/**/progress.json
+results/**/*.progress/
