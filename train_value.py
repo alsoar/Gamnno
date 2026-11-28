@@ -210,7 +210,8 @@ def main():
     train, validation = load_split(args.dataset, "train"), load_split(args.dataset, "validation")
     splits = dict(train=train, validation=validation)
     audit_splits(splits)
-    source_files = ("train_value.py", "value_network.py", "value_data.py", "training.py", "game_state.py", "backgammon.py")
+    source_files = ("train_value.py", "value_network.py", "value_data.py", "synthetic_store.py",
+                    "training.py", "game_state.py", "backgammon.py", "rules.py", "limited_rules.py")
     metadata = dict(training_config=asdict(config), input=INPUT_ENCODING, target="player_to_move_win_0_or_1",
                     dataset_manifest_sha256=sha256((args.dataset / "manifest.json").read_bytes()).hexdigest(),
                     training_positions=len(train.y), validation_positions=len(validation.y),

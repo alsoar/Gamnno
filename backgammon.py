@@ -4,6 +4,8 @@ from functools import lru_cache
 from random import Random, choice, randint
 from typing import Iterable, Iterator, NamedTuple, Optional, Sequence
 
+from rules import BACKWARD_CAP_V2, current_rule
+
 from game_state import (
     BAR, BROWN, OFF, STATE_SIZE, WHITE, State, _integer,
     deserialize_state, from_legacy, serialize_state, starting_state, state_key,
@@ -184,12 +186,18 @@ def _endings(state: State, pips):
 
 def legal_turns(state: State, dice: Sequence[int]) -> tuple[Turn, ...]:
     """One full turn per distinct next state. A blocked roll yields one pass."""
+    if current_rule() == BACKWARD_CAP_V2:
+        from limited_rules import legal_turns as limited_turns
+        return limited_turns(state, dice)
     endings = _endings(state, _pips(dice))
     return tuple(Turn(moves, State._from_valid_bytes(key)) for key, moves in endings.items())
 
 
 def sample_turn(state: State, dice: Sequence[int], rng: Optional[Random] = None) -> Turn:
     """Choose a uniform distinct result, building a NumPy state only for that result."""
+    if current_rule() == BACKWARD_CAP_V2:
+        from limited_rules import sample_turn as limited_sample
+        return limited_sample(state, dice, rng)
     endings = _endings(state, _pips(dice))
     if not endings:
         raise ValueError("the game has already finished")
@@ -223,6 +231,9 @@ def _replay(state, pips, moves):
 
 def apply_turn(state: State, dice: Sequence[int], moves: Iterable[Move]) -> State:
     """Validate even a noncanonical move order. Return a state for the next player."""
+    if current_rule() == BACKWARD_CAP_V2:
+        from limited_rules import apply_turn as limited_apply
+        return limited_apply(state, dice, moves)
     pips, moves = _pips(dice), tuple(moves)
     board, remaining, won = _replay(state, pips, moves)
     board[26] = -board[26]
@@ -241,6 +252,9 @@ def _interactive_endings(state, pips):
 
 def turn_options(state: State, dice: Sequence[int], prefix: Iterable[Move] = ()):
     """Return (preview, legal next steps, done). A preview retains the moving player."""
+    if current_rule() == BACKWARD_CAP_V2:
+        from limited_rules import turn_options as limited_options
+        return limited_options(state, dice, prefix)
     pips, prefix = _pips(dice), tuple(prefix)
     board, remaining, won = _replay(state, pips, prefix)
     preview = State._from_valid_bytes(bytes(board))

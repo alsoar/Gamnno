@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 OPPONENTS = ("baseline", "hydra_lite", "hydra_search")
 DEFAULT_SEED = 20261129
 DEFAULT_MODEL = HERE / "models/pilot_value_v1/model.npz"
-SOURCES = ("agents/__init__.py", "agents/value.py", "value_network.py", "training.py",
+SOURCES = ("rules.py", "limited_rules.py", "agents/__init__.py", "agents/value.py", "value_network.py", "training.py",
            "agents/hydra.py", "agents/policies.py", "backgammon.py", "game_state.py",
            "features.py", "heuristic.py", "simulation.py", "selfplay.py",
            "training_data.py", "visualizer.py", "value_evaluation.py")

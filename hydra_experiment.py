@@ -135,7 +135,7 @@ def main():
         jobs = schedule(args.agents, args.opponents, args.games, args.seed, args.max_turns, config)
     except ValueError as error:
         parser.error(str(error))
-    sources = ("agents/__init__.py", "agents/hydra.py", "agents/policies.py", "backgammon.py", "game_state.py", "features.py",
+    sources = ("rules.py", "limited_rules.py", "agents/__init__.py", "agents/hydra.py", "agents/policies.py", "backgammon.py", "game_state.py", "features.py",
                "heuristic.py", "simulation.py", "hydra_experiment.py")
     metadata = dict(schema_version=1, master_seed=args.seed, max_turns=args.max_turns,
                     games_per_matchup=args.games, agents=list(args.agents), opponents=list(args.opponents),

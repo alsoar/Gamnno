@@ -39,7 +39,7 @@ def software():
     import pyarrow
     cmd = subprocess.run(["git","rev-parse","HEAD"], cwd=HERE, capture_output=True, text=True)
     return dict(commit=cmd.stdout.strip() if cmd.returncode == 0 else None,
-                rule_sha256=file_set_digest(CORE[:2]),decision_sha256=file_set_digest(CORE[2:]),
+                rule_sha256=file_set_digest(CORE[:2] + ("rules.py", "limited_rules.py")),decision_sha256=file_set_digest(CORE[2:]),
                 generator_sha256=file_set_digest(GENERATOR),python=platform.python_version(),
                 numpy=numpy.__version__,pyarrow=pyarrow.__version__)
 

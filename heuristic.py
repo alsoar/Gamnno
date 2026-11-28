@@ -120,6 +120,11 @@ def _legal_paths(state, dice, prefix=(), *, observe_step=None, prefer_win=False)
     step index). Its annotations replace the default list of moves that hit.
     With prefer_win, a reachable win yields only the first canonical winning path.
     """
+    from rules import BACKWARD_CAP_V2, current_rule
+    if current_rule() == BACKWARD_CAP_V2:
+        from limited_rules import legal_paths
+        yield from legal_paths(state, dice, prefix, observe_step=observe_step, prefer_win=prefer_win)
+        return
     dice = tuple(dice)
     canonical = game.legal_turns(state, dice)
     if not canonical:

@@ -201,6 +201,11 @@ Its trained checkpoint is bundled, so it is available directly in **New game**.
 The guide includes prediction metrics, paired games against Baseline and both
 Hydra versions, and commands to train and evaluate another checkpoint.
 
+The [backward-move rule experiment](RULE_EXPERIMENT.md) compares Saboteur against
+the eight other original strategies with a limit of one backward move normally
+and two on doubles, plus a one-move fallback when only backward play is possible.
+It uses a separate rules context; the web app continues to use the original rules.
+
 ```python
 from random import Random
 from backgammon import opening_roll, roll_dice, sample_turn, starting_state, winner

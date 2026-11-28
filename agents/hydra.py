@@ -24,6 +24,7 @@ from typing import NamedTuple, Optional
 
 import backgammon as game
 import features
+from rules import current_rule
 from .policies import SaboteurAgent
 
 
@@ -165,7 +166,7 @@ class HydraSearchAgent(HydraLiteAgent):
         """Evaluate every unordered roll for the opponent who is to act in child."""
         if game.winner(child) is not None:
             raise ValueError("a terminal child has no opponent responses")
-        cache_key = (game.state_key(child), self.config)
+        cache_key = (current_rule(), game.state_key(child), self.config)
         if cache_key in self._responses:
             self._responses.move_to_end(cache_key)
             return self._responses[cache_key]
@@ -222,15 +223,15 @@ class HydraSearchAgent(HydraLiteAgent):
             if best is None or rank > best[0]:
                 best = rank, candidate, assessment
         _, selected, assessment = best
-        self._last = (game.state_key(state), selected.turn, assessment, len(shortlist), len(candidates))
+        self._last = (current_rule(), game.state_key(state), selected.turn, assessment, len(shortlist), len(candidates))
         return selected
 
     def explain(self, state, turn):
         basic = super().explain(state, turn)
         if game.winner(turn.state) is not None or not turn.moves:
             return basic
-        if self._last is not None and self._last[:2] == (game.state_key(state), turn):
-            _, _, a, evaluated, available = self._last
+        if self._last is not None and self._last[:3] == (current_rule(), game.state_key(state), turn):
+            _, _, _, a, evaluated, available = self._last
             scope = f"Evaluated {evaluated} of {available} distinct minimum-self-hit children. "
         else:
             a = self.assess_replies(turn.state)
